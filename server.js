@@ -819,7 +819,7 @@ async function sendAdminAlertEmail(clientData) {
     return { success: false, mode: 'disabled' };
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || process.env.SMTP_USER || '').trim();
+  const adminEmail = (process.env.ADMIN_EMAIL || process.env.SMTP_USER || 'vstarnumerology@gmail.com').trim();
   if (!adminEmail) {
     console.log('[ADMIN ALERT SIMULATION] ADMIN_EMAIL / SMTP_USER not configured.');
     return { success: false, mode: 'no_admin_email' };
