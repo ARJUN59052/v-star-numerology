@@ -594,29 +594,27 @@
 
       container.innerHTML = `
         <div style="background: #0b0f19; color: #f1f3f9; box-sizing: border-box; width: 794px; margin: 0; padding: 0;">
-          <!-- PAGE 1 (Exact A4 1122px) -->
-          <div style="box-sizing: border-box; width: 794px; height: 1122px; padding: 38px 42px 28px 42px; background: #0b0f19; position: relative; overflow: hidden; page-break-after: always; break-after: page;">
+          <!-- PAGE 1 (Exact A4 794x1122px) -->
+          <div style="box-sizing: border-box; width: 794px; height: 1122px; padding: 38px 42px 28px 42px; background: #0b0f19; position: relative; overflow: hidden;">
             <!-- TOP ACCENT BAR -->
             <div style="height: 3px; background: linear-gradient(90deg, #dfb872 0%, #e06d2d 50%, #dfb872 100%); margin-bottom: 18px; border-radius: 2px;"></div>
 
             <!-- HEADER BAR -->
-            <table style="width: 100%; border-bottom: 1.5px solid rgba(223, 184, 114, 0.4); padding-bottom: 14px; margin-bottom: 20px; border-collapse: collapse;">
-              <tr>
-                <td style="vertical-align: middle;">
-                  <div style="font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 800; letter-spacing: 2.2px; color: #dfb872; text-transform: uppercase;">
-                    V STAR NUMEROLOGY &amp; ASTROLOGY
-                  </div>
-                  <div style="font-size: 10.5px; letter-spacing: 2px; color: #b8c2df; text-transform: uppercase; margin-top: 5px; font-weight: 600;">
-                    Sacred Numerology Blueprint &middot; Ephemeris Astrological Report
-                  </div>
-                </td>
-                <td style="text-align: right; vertical-align: middle; font-size: 10px; color: #9aa5c4; line-height: 1.55;">
-                  <div>Vivian Press Garden, Dindigul, Tamil Nadu 624001</div>
-                  <div><strong style="color: #dfb872;">+91 93608 81788</strong> &middot; <strong style="color: #dfb872;">+91 74492 48588</strong></div>
-                  <div style="color: #dfb872; letter-spacing: 0.5px;">www.vstarnumerology.com</div>
-                </td>
-              </tr>
-            </table>
+            <div style="border-bottom: 1.5px solid rgba(223, 184, 114, 0.4); padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+              <div>
+                <div style="font-family: 'Cinzel', Georgia, serif; font-size: 20px; font-weight: 800; letter-spacing: 1.8px; color: #dfb872; text-transform: uppercase; white-space: nowrap;">
+                  V STAR NUMEROLOGY &amp; ASTROLOGY
+                </div>
+                <div style="font-size: 10px; letter-spacing: 1.5px; color: #b8c2df; text-transform: uppercase; margin-top: 5px; font-weight: 600; white-space: nowrap;">
+                  Sacred Numerology Blueprint &middot; Ephemeris Report
+                </div>
+              </div>
+              <div style="text-align: right; font-size: 9.5px; color: #9aa5c4; line-height: 1.55; white-space: nowrap;">
+                <div>Vivian Press Garden, Dindigul, Tamil Nadu 624001</div>
+                <div><strong style="color: #dfb872;">+91 93608 81788</strong> &middot; <strong style="color: #dfb872;">+91 74492 48588</strong></div>
+                <div style="color: #dfb872; letter-spacing: 0.5px;">www.vstarnumerology.com</div>
+              </div>
+            </div>
 
             <!-- HERO CLIENT BANNER -->
             <div style="background: linear-gradient(135deg, rgba(223, 184, 114, 0.15) 0%, rgba(20, 26, 44, 0.98) 100%); border: 1.5px solid rgba(223, 184, 114, 0.45); border-radius: 12px; padding: 20px 24px; margin-bottom: 22px; text-align: center;">
@@ -632,56 +630,54 @@
             </div>
 
             <!-- CORE NUMBERS (2 COLUMNS) -->
-            <table style="width: 100%; border-collapse: separate; border-spacing: 14px; margin-left: -14px; margin-right: -14px; margin-bottom: 18px;">
-              <tr>
-                <!-- LIFE PATH -->
-                <td style="width: 50%; vertical-align: top; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 20px;">
-                  <div style="font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
-                    CORE LIFE PATH NUMBER
-                  </div>
-                  <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                      <td style="width: 60px; vertical-align: top;">
-                        <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 26px; font-weight: 900; line-height: 52px; text-align: center;">
-                          ${p.lifePath.number}
-                        </div>
-                      </td>
-                      <td style="vertical-align: top; padding-left: 14px;">
-                        <div style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; color: #ffffff;">
-                          ${p.lifePath.archetype}
-                        </div>
-                        <div style="font-size: 11.5px; color: #c4ceea; margin-top: 6px; line-height: 1.5;">
-                          ${p.lifePath.summary}
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-                <!-- DESTINY -->
-                <td style="width: 50%; vertical-align: top; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 20px;">
-                  <div style="font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
-                    DESTINY EXPRESSION NUMBER
-                  </div>
-                  <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                      <td style="width: 60px; vertical-align: top;">
-                        <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 26px; font-weight: 900; line-height: 52px; text-align: center;">
-                          ${p.destiny.number}
-                        </div>
-                      </td>
-                      <td style="vertical-align: top; padding-left: 14px;">
-                        <div style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; color: #ffffff;">
-                          ${p.destiny.archetype}
-                        </div>
-                        <div style="font-size: 11.5px; color: #c4ceea; margin-top: 6px; line-height: 1.5;">
-                          ${p.destiny.description}
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
+            <div style="display: flex; gap: 14px; margin-bottom: 18px; width: 100%; box-sizing: border-box;">
+              <!-- LIFE PATH -->
+              <div style="flex: 1; min-width: 0; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 20px; box-sizing: border-box;">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
+                  CORE LIFE PATH NUMBER
+                </div>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="width: 60px; vertical-align: top;">
+                      <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 26px; font-weight: 900; line-height: 52px; text-align: center;">
+                        ${p.lifePath.number}
+                      </div>
+                    </td>
+                    <td style="vertical-align: top; padding-left: 14px;">
+                      <div style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; color: #ffffff;">
+                        ${p.lifePath.archetype}
+                      </div>
+                      <div style="font-size: 11.5px; color: #c4ceea; margin-top: 6px; line-height: 1.5;">
+                        ${p.lifePath.summary}
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+              <!-- DESTINY -->
+              <div style="flex: 1; min-width: 0; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 20px; box-sizing: border-box;">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 2.2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
+                  DESTINY EXPRESSION NUMBER
+                </div>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="width: 60px; vertical-align: top;">
+                      <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 26px; font-weight: 900; line-height: 52px; text-align: center;">
+                        ${p.destiny.number}
+                      </div>
+                    </td>
+                    <td style="vertical-align: top; padding-left: 14px;">
+                      <div style="font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 700; color: #ffffff;">
+                        ${p.destiny.archetype}
+                      </div>
+                      <div style="font-size: 11.5px; color: #c4ceea; margin-top: 6px; line-height: 1.5;">
+                        ${p.destiny.description}
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
 
             <!-- ZODIAC OVERVIEW CARD -->
             <div style="background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px;">
@@ -736,27 +732,25 @@
             </div>
           </div>
 
-          <!-- PAGE 2 (Exact A4 1122px) -->
-          <div style="box-sizing: border-box; width: 794px; height: 1122px; padding: 38px 42px 28px 42px; background: #0b0f19; position: relative; overflow: hidden; page-break-before: always; break-before: page;">
+          <!-- PAGE 2 (Exact A4 794x1122px) -->
+          <div style="box-sizing: border-box; width: 794px; height: 1122px; padding: 38px 42px 28px 42px; background: #0b0f19; position: relative; overflow: hidden;">
             <!-- TOP ACCENT BAR -->
             <div style="height: 3px; background: linear-gradient(90deg, #dfb872 0%, #e06d2d 50%, #dfb872 100%); margin-bottom: 18px; border-radius: 2px;"></div>
 
             <!-- PAGE 2 TOP BAR -->
-            <table style="width: 100%; border-bottom: 1.5px solid rgba(223, 184, 114, 0.4); padding-bottom: 14px; margin-bottom: 20px; border-collapse: collapse;">
-              <tr>
-                <td style="vertical-align: middle;">
-                  <div style="font-family: 'Cinzel', Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: 1.8px; color: #dfb872; text-transform: uppercase;">
-                    DESTINY &amp; VOCATIONAL ARCHITECTURE
-                  </div>
-                  <div style="font-size: 10.5px; letter-spacing: 1.8px; color: #b8c2df; text-transform: uppercase; margin-top: 4px; font-weight: 600;">
-                    Planetary Houses &middot; Sacred Numerology Guidance
-                  </div>
-                </td>
-                <td style="text-align: right; vertical-align: middle; font-size: 11px; color: #c4ceea;">
-                  Client: <strong style="color: #ffffff; font-size: 13px;">${escPdf(p.name)}</strong> &middot; <span style="color: #dfb872;">${p.zodiac.sign}</span>
-                </td>
-              </tr>
-            </table>
+            <div style="border-bottom: 1.5px solid rgba(223, 184, 114, 0.4); padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+              <div>
+                <div style="font-family: 'Cinzel', Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: 1.8px; color: #dfb872; text-transform: uppercase;">
+                  DESTINY &amp; VOCATIONAL ARCHITECTURE
+                </div>
+                <div style="font-size: 10.5px; letter-spacing: 1.8px; color: #b8c2df; text-transform: uppercase; margin-top: 4px; font-weight: 600;">
+                  Planetary Houses &middot; Sacred Numerology Guidance
+                </div>
+              </div>
+              <div style="text-align: right; font-size: 11px; color: #c4ceea; white-space: nowrap;">
+                Client: <strong style="color: #ffffff; font-size: 13px;">${escPdf(p.name)}</strong> &middot; <span style="color: #dfb872;">${p.zodiac.sign}</span>
+              </div>
+            </div>
 
             <!-- CAREER TENDENCIES -->
             <div style="background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px;">
@@ -801,43 +795,41 @@
             </div>
 
             <!-- LUCKY NUMBERS & COLORS (2 COLUMNS) -->
-            <table style="width: 100%; border-collapse: separate; border-spacing: 14px; margin-left: -14px; margin-right: -14px; margin-bottom: 18px;">
-              <tr>
-                <!-- LUCKY NUMBERS -->
-                <td style="width: 50%; vertical-align: top; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 18px 20px;">
-                  <div style="font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
-                    HARMONIOUS LUCKY NUMBERS
-                  </div>
-                  <div style="display: flex; gap: 10px; justify-content: flex-start; flex-wrap: wrap;">
-                    ${p.luckyNumbers.map(n => `
-                      <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 18px; font-weight: 900; line-height: 38px; text-align: center;">
-                        ${n}
-                      </div>
-                    `).join('')}
-                  </div>
-                </td>
-                <!-- LUCKY COLORS -->
-                <td style="width: 50%; vertical-align: top; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 18px 20px;">
-                  <div style="font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #dfb872; text-transform: uppercase; margin-bottom: 10px;">
-                    SACRED RESONANCE COLORS
-                  </div>
-                  <div style="font-size: 12px; line-height: 1.8;">
-                    ${p.luckyColors.map(c => `
-                      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
-                        <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background-color: ${c.hex}; border: 1.5px solid #dfb872;"></span>
-                        <span style="color: #ffffff; font-weight: 600;">${escPdf(c.name)}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                </td>
-              </tr>
-            </table>
+            <div style="display: flex; gap: 14px; margin-bottom: 18px; width: 100%; box-sizing: border-box;">
+              <!-- LUCKY NUMBERS -->
+              <div style="flex: 1; min-width: 0; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 18px 20px; box-sizing: border-box;">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #dfb872; text-transform: uppercase; margin-bottom: 12px;">
+                  HARMONIOUS LUCKY NUMBERS
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-start; flex-wrap: wrap;">
+                  ${p.luckyNumbers.map(n => `
+                    <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #dfb872 0%, #c4994e 100%); color: #0b071c; font-family: 'Cinzel', Georgia, serif; font-size: 18px; font-weight: 900; line-height: 38px; text-align: center;">
+                      ${n}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <!-- LUCKY COLORS -->
+              <div style="flex: 1; min-width: 0; background: #111728; border: 1px solid rgba(223, 184, 114, 0.35); border-radius: 12px; padding: 18px 20px; box-sizing: border-box;">
+                <div style="font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #dfb872; text-transform: uppercase; margin-bottom: 10px;">
+                  SACRED RESONANCE COLORS
+                </div>
+                <div style="font-size: 12px; line-height: 1.8;">
+                  ${p.luckyColors.map(c => `
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
+                      <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background-color: ${c.hex}; border: 1.5px solid #dfb872;"></span>
+                      <span style="color: #ffffff; font-weight: 600;">${escPdf(c.name)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
 
             <!-- PERSONALIZED GUIDANCE QUOTE -->
             <div style="background: linear-gradient(135deg, rgba(224, 109, 45, 0.14) 0%, rgba(223, 184, 114, 0.14) 100%); border: 1.5px solid rgba(223, 184, 114, 0.45); border-radius: 12px; padding: 16px 24px; text-align: center; margin-bottom: 20px;">
               <div style="font-size: 14px; color: #dfb872; margin-bottom: 4px;">✦ ◈ ✦</div>
               <div style="font-family: 'Cinzel', Georgia, serif; font-size: 13.5px; font-style: italic; color: #ffffff; line-height: 1.5; letter-spacing: 0.4px;">
-                "${p.quote}"
+                "${p.quote.replace(/^"|"$/g, '')}"
               </div>
             </div>
 
@@ -894,7 +886,7 @@
           format: 'a4',
           orientation: 'portrait'
         },
-        pagebreak: { mode: ['css', 'legacy'] }
+        pagebreak: { mode: [] }
       };
 
       var isFinished = false;
@@ -909,9 +901,38 @@
       }, 9000);
 
       if (window.html2pdf) {
-        window.html2pdf()
-          .set(opt)
-          .from(container)
+        var worker = window.html2pdf().set(opt).from(container);
+        worker
+          .toContainer()
+          .then(function() {
+            // Force html2pdf's overlay & container to exact document origin (0, 0)
+            // matching html2canvas x:0, y:0, width:794, height:2244.
+            if (this.prop && this.prop.overlay) {
+              this.prop.overlay.style.position = 'absolute';
+              this.prop.overlay.style.top = '0px';
+              this.prop.overlay.style.left = '0px';
+              this.prop.overlay.style.right = 'auto';
+              this.prop.overlay.style.bottom = 'auto';
+              this.prop.overlay.style.width = '794px';
+              this.prop.overlay.style.height = '2244px';
+              this.prop.overlay.style.overflow = 'visible';
+              this.prop.overlay.style.zIndex = '999990';
+              this.prop.overlay.style.opacity = '0.001';
+              this.prop.overlay.style.backgroundColor = '#0b0f19';
+            }
+            if (this.prop && this.prop.container) {
+              this.prop.container.style.position = 'relative';
+              this.prop.container.style.left = '0px';
+              this.prop.container.style.right = 'auto';
+              this.prop.container.style.top = '0px';
+              this.prop.container.style.margin = '0';
+              this.prop.container.style.width = '794px';
+              this.prop.container.style.height = '2244px';
+              this.prop.container.style.backgroundColor = '#0b0f19';
+            }
+          })
+          .toCanvas()
+          .toPdf()
           .save()
           .then(function() {
             if (isFinished) return;
@@ -1000,7 +1021,7 @@
       <p><strong>Lucky Colors:</strong> ${p.luckyColors.map(c => c.name).join(', ')}</p>
     </div>
     <div class="card">
-      <p><em>"${p.quote}"</em></p>
+      <p><em>"${p.quote.replace(/^"|"$/g, '')}"</em></p>
     </div>
   </div>
   <script>
