@@ -140,12 +140,15 @@ function initStarsCanvas() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isMobileViewport = window.innerWidth <= 768;
   let width = (canvas.width = window.innerWidth);
   let height = (canvas.height = window.innerHeight);
 
   // Dynamic cosmic drift booster for silky PC page/section transitions
   let driftMultiplier = 1.0;
   window.boostCosmicDrift = function(duration = 850) {
+    if (isMobileViewport || prefersReducedMotion) return;
     driftMultiplier = 4.0;
     const startTime = performance.now();
     function decay(now) {
@@ -161,12 +164,14 @@ function initStarsCanvas() {
     requestAnimationFrame(decay);
   };
 
-  // Generous count of celestial stars and golden sparkles
-  const starCount = Math.floor((width * height) / 3800);
+  // Lighter star density on mobile/Android to keep touch scrolling at a steady 60fps
+  const densityDivisor = isMobileViewport ? 8500 : 3800;
+  const rawCount = Math.floor((width * height) / densityDivisor);
+  const starCount = isMobileViewport ? Math.min(42, rawCount) : rawCount;
   const stars = [];
 
   for (let i = 0; i < starCount; i++) {
-    const isSpecialSparkle = Math.random() < 0.12; // 12% golden 4-point sparkles
+    const isSpecialSparkle = !isMobileViewport && Math.random() < 0.12; // Skip heavy 4-point glow paths on mobile
     stars.push({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -174,9 +179,7 @@ function initStarsCanvas() {
       alpha: Math.random() * 0.7 + 0.3,
       twinkleSpeed: Math.random() * 0.02 + 0.008,
       twinkle: Math.random() * Math.PI * 2,
-      // Continuous upward velocity (parallax layers)
       speedY: isSpecialSparkle ? (Math.random() * 0.5 + 0.5) : (Math.random() * 0.35 + 0.18),
-      // Subtle gentle horizontal sway
       driftX: (Math.random() - 0.5) * 0.08,
       isSparkle: isSpecialSparkle,
       rotation: Math.random() * Math.PI,
@@ -209,19 +212,32 @@ function initStarsCanvas() {
     ctx.fill();
   }
 
-  function render() {
+  let rafId = null;
+  let lastFrameTime = 0;
+
+  function render(now) {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
+    // Throttle to ~30fps on mobile to eliminate touch-scroll GPU contention
+    if (isMobileViewport && now && lastFrameTime && (now - lastFrameTime) < 32) {
+      rafId = requestAnimationFrame(render);
+      return;
+    }
+    lastFrameTime = now || performance.now();
+
     ctx.clearRect(0, 0, width, height);
 
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
 
-      // Move star upwards continuously (with cosmic transition booster)
       s.y -= s.speedY * driftMultiplier;
       s.x += s.driftX;
       s.twinkle += s.twinkleSpeed;
       s.rotation += s.rotSpeed;
 
-      // Wrap around seamlessly to bottom when star reaches top
       if (s.y < -20) {
         s.y = height + 20;
         s.x = Math.random() * width;
@@ -232,7 +248,6 @@ function initStarsCanvas() {
       const currentAlpha = Math.max(0.15, Math.min(1, s.alpha + Math.sin(s.twinkle) * 0.3));
 
       if (s.isSparkle) {
-        // Draw elegant 4-point golden sparkle star
         ctx.save();
         ctx.translate(s.x, s.y);
         ctx.rotate(s.rotation);
@@ -241,30 +256,45 @@ function initStarsCanvas() {
         draw4PointStar(0, 0, 4, s.radius * 2.2, s.radius * 0.6, `rgba(223, 184, 114, ${currentAlpha})`);
         ctx.restore();
       } else {
-        // Draw smooth celestial circular star
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        if (s.radius > 1.2) {
+        if (!isMobileViewport && s.radius > 1.2) {
           ctx.fillStyle = `rgba(236, 211, 157, ${currentAlpha})`;
           ctx.shadowBlur = 6;
           ctx.shadowColor = 'rgba(223, 184, 114, 0.5)';
         } else {
-          ctx.fillStyle = `rgba(244, 239, 230, ${currentAlpha})`;
+          ctx.fillStyle = s.radius > 1.2
+            ? `rgba(236, 211, 157, ${currentAlpha})`
+            : `rgba(244, 239, 230, ${currentAlpha})`;
           ctx.shadowBlur = 0;
         }
         ctx.fill();
       }
     }
 
-    requestAnimationFrame(render);
+    if (!prefersReducedMotion) {
+      rafId = requestAnimationFrame(render);
+    }
   }
 
   render();
 
-  window.addEventListener('resize', () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !rafId && !prefersReducedMotion) {
+      rafId = requestAnimationFrame(render);
+    }
   });
+
+  // Ignore small height-only changes from Android Chrome's collapsing address bar while scrolling
+  window.addEventListener('resize', () => {
+    const newW = window.innerWidth;
+    const newH = window.innerHeight;
+    if (Math.abs(newW - width) > 4 || Math.abs(newH - height) > 120) {
+      isMobileViewport = newW <= 768;
+      width = canvas.width = newW;
+      height = canvas.height = newH;
+    }
+  }, { passive: true });
 }
 
 /* ==========================================================================
@@ -833,6 +863,15 @@ function showToast(message, type = 'info') {
   const container = document.getElementById('toastContainer');
   if (!container) return;
 
+  // Deduplicate active identical toasts & keep stack clean on mobile screens
+  const existing = Array.from(container.querySelectorAll('.toast'));
+  if (existing.some(t => t.textContent.trim() === String(message).trim())) {
+    return;
+  }
+  while (container.children.length >= 2) {
+    container.removeChild(container.firstElementChild);
+  }
+
   const toast = document.createElement('div');
   toast.className = 'toast';
   
@@ -849,7 +888,7 @@ function showToast(message, type = 'info') {
     toast.style.transform = 'translateX(100%)';
     toast.style.transition = 'all 0.3s ease';
     setTimeout(() => toast.remove(), 300);
-  }, 4500);
+  }, 3000);
 }
 
 
@@ -928,7 +967,9 @@ function initZodiacModal() {
       }
       const apptSection = document.getElementById('appointment');
       if (apptSection) {
-        apptSection.scrollIntoView({ behavior: 'smooth' });
+        const headerOffset = window.innerWidth <= 768 ? 64 : 76;
+        const pos = Math.max(0, apptSection.getBoundingClientRect().top + window.pageYOffset - headerOffset);
+        window.scrollTo({ top: pos, behavior: 'smooth' });
       }
     });
   }
@@ -1643,9 +1684,6 @@ function handleInlineSnapshotSubmit(e) {
 
 function initInlineSnapshot() {
   const form = document.getElementById('inlineSnapshotForm');
-  const btn = document.getElementById('btnInlineGenerate');
-  const savePdfBtn = document.getElementById('btnInlineSavePdf');
-  const shareBtn = document.getElementById('btnInlineShare');
 
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -1653,36 +1691,9 @@ function initInlineSnapshot() {
       handleInlineSnapshotSubmit(e);
     });
   }
-  if (btn) {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      handleInlineSnapshotSubmit(e);
-    });
-    btn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      handleInlineSnapshotSubmit(e);
-    });
-  }
-  if (savePdfBtn) {
-    savePdfBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      handleInlineSaveReading();
-    });
-    savePdfBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      handleInlineSaveReading();
-    });
-  }
-  if (shareBtn) {
-    shareBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      handleInlineShareReading();
-    });
-    shareBtn.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      handleInlineShareReading();
-    });
-  }
+
+  // Note: #btnInlineGenerate, #btnInlineSavePdf, and #btnInlineShare already bind clean onclick handlers in index.html.
+  // Adding duplicate click/touchend listeners previously caused double submission and duplicate PDF/toast triggers.
 
   // Reading Modal backdrop and keyboard dismiss
   const readingModal = document.getElementById('cosmicReadingModal');

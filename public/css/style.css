@@ -2516,7 +2516,7 @@ select.form-control option {
   background: rgba(10, 12, 18, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  z-index: 1000;
+  z-index: 1100;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6512,7 +6512,7 @@ button:active, .btn-primary-radiant:active, .btn-nav-book:active {
 
 @media (max-width: 768px) {
   .cosmic-reading-modal-card {
-    padding: 24px 18px;
+    padding: 20px 14px;
   }
   .modal-bottom-actions {
     flex-direction: column;
@@ -6522,6 +6522,424 @@ button:active, .btn-primary-radiant:active, .btn-nav-book:active {
   .modal-bottom-actions a {
     justify-content: center;
     width: 100%;
+    min-height: 46px;
+  }
+}
+
+/* ==========================================================================
+   ANDROID & MOBILE EXPERIENCE POLISH (SMOOTH 60FPS + CLEAN COMPACT UX)
+   ========================================================================== */
+.mobile-swipe-hint {
+  display: none;
+}
+
+body:has(.modal-overlay.active) .floating-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .slate-card:hover,
+  .zodiac-card:hover,
+  .testimonial-card:hover,
+  .prescription-pillar-card:hover,
+  .cosmic-side-card:hover,
+  .hero-mandala-frame:hover {
+    transform: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 1. Eliminate GPU blur lag & touch delay on Android Chrome */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  .celestial-ambient-glow {
+    display: none !important;
+  }
+  .navbar,
+  .mobile-nav,
+  .slate-card,
+  .zodiac-card,
+  .calc-panel,
+  .testimonial-card,
+  .cosmic-side-card,
+  .prescription-pillar-card,
+  .modal-overlay,
+  .floating-btn-top,
+  .pob-suggestions-dropdown,
+  .cookie-consent-bar,
+  .remedy-synergy-banner,
+  .hero-wheel-floating-badge {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .navbar,
+  .mobile-nav {
+    background: rgba(13, 16, 26, 0.98) !important;
+  }
+
+  .modal-overlay {
+    background: rgba(6, 8, 14, 0.94) !important;
+    padding: 8px;
+  }
+
+  button,
+  a,
+  .zodiac-card,
+  .slate-card,
+  .radio-card,
+  .intention-pill,
+  .mobile-link {
+    touch-action: manipulation;
+  }
+
+  /* 2. Prevent Android browser auto-zoom & boost input legibility (16px standard) */
+  input:not([type="radio"]):not([type="checkbox"]),
+  select,
+  textarea,
+  .form-control,
+  .inline-input-wrap input,
+  .remedy-select,
+  .tri-dob-field {
+    font-size: 16px !important;
+  }
+
+  /* 3. Thumb-friendly >=44px tap targets */
+  .mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .mobile-link {
+    min-height: 44px;
+    font-size: 0.86rem;
+    padding: 0 12px;
+  }
+  .btn-card-select,
+  .btn-generate-inline,
+  .btn-submit-appointment,
+  .intention-pill,
+  .pill-btn {
+    min-height: 44px;
+  }
+  .btn-copy-mantra {
+    min-height: 42px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* 4. Tighter, simpler Hero & Stats on Android */
+  .hero-section {
+    padding: 24px 0 16px;
+  }
+  .hero-layout {
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .hero-cta-group {
+    margin-bottom: 18px;
+  }
+  .hero-mini-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .mini-card {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .mini-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+  .mini-content strong {
+    font-size: 0.82rem;
+    display: block;
+    line-height: 1.2;
+  }
+  .mini-content span {
+    font-size: 0.7rem;
+    line-height: 1.25;
+    display: block;
+  }
+
+  /* Pause heavy infinite CSS spin/glow layers on Android */
+  .orbit-outer,
+  .orbit-middle {
+    display: none;
+  }
+  .mandala-radiance-glow {
+    animation: none;
+  }
+  .hero-mandala-frame {
+    width: 196px !important;
+    height: 196px !important;
+  }
+
+  .stats-counter-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    padding: 16px 12px;
+    margin: 18px auto 0;
+  }
+  .counter-divider {
+    display: none;
+  }
+  .counter-number {
+    font-size: 1.65rem;
+  }
+  .counter-label {
+    font-size: 0.72rem;
+  }
+
+  /* 5. Keep 12 Rashis as clean 2-column grid even on 360px screens */
+  .zodiac-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+  .zodiac-card {
+    padding: 10px 8px;
+  }
+  .zodiac-name {
+    font-size: 0.86rem;
+  }
+
+  /* 6. Compact Cosmic Blueprint Form on Android */
+  .calculator-section,
+  .services-section,
+  .zodiac-belt-section,
+  .philosophy-section,
+  .testimonials-section,
+  .faq-section,
+  .appointment-section {
+    padding: 36px 0;
+  }
+  .cosmic-side-card {
+    padding: 22px 16px;
+    border-radius: 16px;
+  }
+  .side-title {
+    font-size: 1.35rem;
+  }
+  .side-desc {
+    font-size: 0.86rem;
+    margin-bottom: 18px;
+  }
+  .inline-form-group,
+  .inline-pob-col,
+  .inline-input-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .inline-form-group {
+    margin-bottom: 14px;
+  }
+  .inline-form-row {
+    grid-template-columns: 1fr !important;
+    gap: 0;
+  }
+  .inline-pob-grid,
+  .apt-pob-section .inline-pob-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .inline-pob-grid > .inline-pob-col:nth-child(3),
+  .apt-pob-section .inline-pob-grid > .inline-pob-col:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .inline-input-wrap input,
+  .remedy-select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .remedy-intention-pills {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+  .intention-pill {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* 7. Swipeable Horizontal Card Decks for Services & Testimonials (cuts scroll height ~50%) */
+  .mobile-swipe-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 14px;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: rgba(223, 184, 114, 0.1);
+    border: 1px solid rgba(223, 184, 114, 0.25);
+    color: var(--gold-champagne, #ecd39d);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  .services-section .container,
+  .testimonials-section .container {
+    text-align: center;
+  }
+
+  .services-slate-grid,
+  .testimonials-grid {
+    display: flex !important;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 14px;
+    padding: 4px 4px 14px;
+    margin: 0 -4px;
+    scrollbar-width: none;
+    text-align: left;
+  }
+  .services-slate-grid::-webkit-scrollbar,
+  .testimonials-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .services-slate-grid .slate-card {
+    flex: 0 0 84%;
+    max-width: 300px;
+    scroll-snap-align: center;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+  .services-slate-grid .btn-card-select {
+    margin-top: auto;
+  }
+  .testimonials-grid .testimonial-card {
+    flex: 0 0 86%;
+    max-width: 320px;
+    scroll-snap-align: center;
+    padding: 20px 16px;
+  }
+
+  /* 8. Compact Transformation Stats & Appointment Radio List */
+  .transformation-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 14px 8px;
+  }
+  .tstat-divider {
+    display: none;
+  }
+  .tstat-num {
+    font-size: 1.4rem;
+  }
+  .tstat-label {
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .service-radio-grid-upgraded {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .radio-card {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+  .radio-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 9. Fix Modal Horizontal Overflow & Smooth Native Touch Scrolling */
+  .modal-card,
+  .cosmic-reading-modal-card,
+  .ratna-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    padding: 20px 14px;
+    border-radius: 16px;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+  }
+  .modal-close {
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 24px;
+    z-index: 5;
+  }
+  .cosmic-reading-modal-card .side-eyebrow {
+    padding-right: 48px;
+    line-height: 1.4;
+  }
+  .inline-headline {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+  .inline-action-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inline-action-pills .pill-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .synergy-badge-pill {
+    white-space: normal !important;
+    max-width: 100%;
+    text-align: left;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .remedy-synergy-banner {
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .prescription-pillar-card {
+    padding: 18px 14px;
+  }
+  .toast-container {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
+  .toast {
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+  }
+
+  /* 10. Clean Floating Controls with Safe-Area Bottom Inset */
+  .floating-controls {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    gap: 8px;
   }
 }
 
