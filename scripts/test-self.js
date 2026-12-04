@@ -77,6 +77,11 @@ async function runTests() {
   try { ardJson = JSON.parse(ardRes.data); } catch (e) {}
   assert('ARD schema valid', Boolean(ardJson['$schema']) && ardJson.name === 'V STAR Numerology & Astrology');
 
+  const manifestRes = await request('GET', '/manifest.json');
+  assert('GET /manifest.json returns 200', manifestRes.status === 200 && manifestRes.data.includes('#0b0f19'));
+  const favRes = await request('GET', '/favicon.ico');
+  assert('GET /favicon.ico returns 200 image/png', favRes.status === 200 && (favRes.headers['content-type'] || '').includes('image/'));
+
   // 3. Security Headers
   console.log('\n--- 3. Production Security Headers ---');
   const homeRes = await request('GET', '/');
@@ -140,6 +145,7 @@ async function runTests() {
   assert('Booking response reports success: true', bookJson.success === true, 'Success: ' + bookJson.success);
   assert('Appointment ID generated with correct prefix', typeof bookJson.appointmentId === 'string' && bookJson.appointmentId.startsWith('VSN-'), 'Appointment ID: ' + bookJson.appointmentId);
   assert('Email dispatched via live SMTP', bookJson.emailMode === 'smtp' && bookJson.emailStatus.includes('Sent'), 'emailStatus: ' + bookJson.emailStatus);
+  assert('Admin Booking Alert Email dispatched', bookJson.adminAlertSent === true);
   assert('Confirmation message matches exact required wording', bookJson.message && bookJson.message.includes('Here we got your data'), 'Message: ' + bookJson.message);
 
   // 7. Sacred Remedy & Ratna Recommender Verification
@@ -178,6 +184,8 @@ async function runTests() {
   assert('Duplicate standalone remedies section removed', !indexHtml.includes('<section class="remedies-section branch-section" id="remedies">'));
   assert('Top-slide Cosmic Reading Modal exists with close button and card', indexHtml.includes('id="cosmicReadingModal"') && indexHtml.includes('cosmic-reading-modal-card'));
   assert('Active reading banner exists for quick reopen', indexHtml.includes('id="activeReadingBanner"') && indexHtml.includes('openCosmicReadingModal()'));
+  assert('Open Graph, Twitter Card & PWA metadata configured', indexHtml.includes('property="og:image"') && indexHtml.includes('name="theme-color"') && indexHtml.includes('manifest.json'));
+  assert('WhatsApp Quick Chat links configured in Booking & Footer', indexHtml.includes('btn-whatsapp-quick') && indexHtml.includes('WhatsApp Quick Chat'));
 
   console.log('\n=====================================================');
   console.log(`TOTAL AUDIT CHECKS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);

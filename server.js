@@ -106,6 +106,7 @@ app.use(
         fontSrc: ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "data:"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
         connectSrc: ["'self'"],
+        manifestSrc: ["'self'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
@@ -291,6 +292,16 @@ app.get('/llms.txt', (req, res) => {
 app.get('/.well-known/ard.json', (req, res) => {
   res.type('application/json');
   res.sendFile(path.join(PUBLIC_DIR, '.well-known', 'ard.json'));
+});
+
+app.get('/manifest.json', (req, res) => {
+  res.type('application/manifest+json');
+  res.sendFile(path.join(PUBLIC_DIR, 'manifest.json'));
+});
+
+app.get('/favicon.ico', (req, res) => {
+  res.type('image/png');
+  res.sendFile(path.join(PUBLIC_DIR, 'images', 'vstar-zodiac-logo.png'));
 });
 
 app.use(express.static(PUBLIC_DIR, { dotfiles: 'ignore' }));
@@ -801,6 +812,127 @@ Guiding your cosmic path through sacred numbers & planetary alignment.`;
   }
 }
 
+// Instant Admin Booking Alert Email (Protects against ephemeral serverless storage loss)
+async function sendAdminAlertEmail(clientData) {
+  const autoMailEnabled = String(process.env.ENABLE_AUTO_MAIL || 'true').toLowerCase() !== 'false';
+  if (!autoMailEnabled) {
+    return { success: false, mode: 'disabled' };
+  }
+
+  const adminEmail = (process.env.ADMIN_EMAIL || process.env.SMTP_USER || '').trim();
+  if (!adminEmail) {
+    console.log('[ADMIN ALERT SIMULATION] ADMIN_EMAIL / SMTP_USER not configured.');
+    return { success: false, mode: 'no_admin_email' };
+  }
+
+  const transporter = getEmailTransporter();
+  if (!transporter) {
+    console.log(`[ADMIN ALERT SIMULATION] Booking #${clientData.id} for ${clientData.fullName} (${clientData.phone})`);
+    return { success: true, mode: 'simulated' };
+  }
+
+  const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || adminEmail;
+  const subject = `✦ New Booking #${clientData.id}: ${clientData.fullName} (${clientData.serviceType})`;
+
+  const textAlert = `NEW CONSULTATION BOOKING RECEIVED - V STAR NUMEROLOGY
+
+• Appointment ID: ${clientData.id}
+• Submitted At: ${clientData.submittedAt}
+• Client Name: ${clientData.fullName}
+• Phone Number: ${clientData.phone}
+• Email: ${clientData.email}
+• Service Selected: ${clientData.serviceType}
+• Consultation Mode: ${clientData.consultationMode}
+• Gender: ${clientData.gender}
+• Date of Birth: ${clientData.dob}
+• Time of Birth: ${clientData.birthTime}
+• Place of Birth: ${clientData.birthPlace}
+• Cosmic Blueprint & Remedy Notes: ${clientData.notes}`;
+
+  const htmlAlert = `<!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="utf-8">
+    <style>
+      body { margin:0; padding:0; background:#0b0f19; font-family:'Segoe UI', Arial, sans-serif; color:#e2e8f0; }
+      .wrap { max-width:620px; margin:24px auto; background:#12172a; border:1.5px solid #dfb872; border-radius:12px; overflow:hidden; }
+      .hdr { background:#181e36; padding:22px 24px; border-bottom:2px solid #dfb872; }
+      .hdr h2 { margin:0; color:#dfb872; font-size:20px; letter-spacing:1px; }
+      .hdr p { margin:6px 0 0; color:#94a3b8; font-size:13px; }
+      .cnt { padding:22px 24px; }
+      table { width:100%; border-collapse:collapse; font-size:14px; }
+      td { padding:9px 10px; border-bottom:1px solid #242b47; vertical-align:top; }
+      td.lbl { width:38%; color:#94a3b8; font-weight:600; }
+      td.val { color:#ffffff; }
+      .notes { background:rgba(223,184,114,0.08); border-left:3px solid #dfb872; padding:12px 14px; margin-top:16px; border-radius:4px; font-size:13.5px; color:#ecd39d; line-height:1.5; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hdr">
+        <h2>✦ NEW V STAR BOOKING ALERT</h2>
+        <p>Appointment ID: <strong style="color:#ffd700;">#${escapeHtml(clientData.id)}</strong> &middot; ${escapeHtml(clientData.submittedAt)}</p>
+      </div>
+      <div class="cnt">
+        <table>
+          <tr><td class="lbl">Client Name</td><td class="val"><strong>${escapeHtml(clientData.fullName)}</strong></td></tr>
+          <tr><td class="lbl">Phone / WhatsApp</td><td class="val"><strong style="color:#4ade80;">${escapeHtml(clientData.phone)}</strong></td></tr>
+          <tr><td class="lbl">Client Email</td><td class="val">${escapeHtml(clientData.email)}</td></tr>
+          <tr><td class="lbl">Service Selected</td><td class="val" style="color:#dfb872;font-weight:700;">${escapeHtml(clientData.serviceType)}</td></tr>
+          <tr><td class="lbl">Consultation Mode</td><td class="val">${escapeHtml(clientData.consultationMode)}</td></tr>
+          <tr><td class="lbl">Gender</td><td class="val">${escapeHtml(clientData.gender)}</td></tr>
+          <tr><td class="lbl">Date of Birth</td><td class="val">${escapeHtml(clientData.dob)}</td></tr>
+          <tr><td class="lbl">Time of Birth</td><td class="val">${escapeHtml(clientData.birthTime)}</td></tr>
+          <tr><td class="lbl">Place of Birth</td><td class="val">${escapeHtml(clientData.birthPlace)}</td></tr>
+        </table>
+        <div class="notes">
+          <strong style="display:block;color:#ffffff;margin-bottom:4px;">Cosmic Blueprint / Specific Notes:</strong>
+          ${escapeHtml(clientData.notes)}
+        </div>
+      </div>
+    </div>
+  </body>
+  </html>`;
+
+  try {
+    const info = await transporter.sendMail({
+      from: `"V STAR Booking Alert" <${fromEmail}>`,
+      to: adminEmail,
+      replyTo: clientData.email,
+      subject,
+      text: textAlert,
+      html: htmlAlert
+    });
+    console.log(`[ADMIN ALERT DISPATCHED] Sent to ${adminEmail}. ID: ${info.messageId}`);
+    return { success: true, mode: 'smtp', messageId: info.messageId };
+  } catch (err) {
+    console.error('[ADMIN ALERT ERROR]', err.message);
+    return { success: false, mode: 'smtp_error', error: err.message };
+  }
+}
+
+// Optional Persistent Cloud Webhook Sync (Google Apps Script / Supabase / Zapier)
+async function syncToCloudWebhook(clientRecord) {
+  const webhookUrl = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || process.env.BOOKING_WEBHOOK_URL || '').trim();
+  if (!webhookUrl) return { synced: false, mode: 'not_configured' };
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const resp = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(clientRecord),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    return { synced: resp.ok, status: resp.status };
+  } catch (err) {
+    console.warn('[CLOUD WEBHOOK SYNC WARNING]', err.message);
+    return { synced: false, error: err.message };
+  }
+}
+
 // Routes
 
 // 1. Submit Appointment (Server validates all input & sanitizes against injection)
@@ -932,16 +1064,20 @@ app.post('/api/appointment', appointmentRateLimiter, async (req, res) => {
       emailStatus: 'Pending'
     };
 
-    // 1. Send automated email (if enabled)
-    const emailResult = await sendConfirmationEmail(clientRecord);
+    // 1. Send automated client confirmation + instant admin booking alert email
+    const [emailResult, adminAlertResult] = await Promise.all([
+      sendConfirmationEmail(clientRecord),
+      sendAdminAlertEmail(clientRecord)
+    ]);
     clientRecord.emailStatus = emailResult.mode === 'disabled'
       ? 'Stopped / Manual Contact'
       : (emailResult.success
         ? (emailResult.mode === 'smtp' ? 'Sent (Live SMTP)' : 'Sent (Simulated/Ready)')
         : `Failed: ${emailResult.error}`);
 
-    // 2. Append to Excel File (with formula injection sanitization)
+    // 2. Append to Excel File (with formula injection sanitization) & optional persistent webhook
     await appendAppointmentToExcel(clientRecord);
+    await syncToCloudWebhook(clientRecord);
 
     // Return essential confirmation metadata for client confirmation modal
     return res.status(200).json({
@@ -954,6 +1090,7 @@ app.post('/api/appointment', appointmentRateLimiter, async (req, res) => {
       serviceType: clientRecord.serviceType,
       emailStatus: clientRecord.emailStatus,
       emailMode: emailResult.mode,
+      adminAlertSent: Boolean(adminAlertResult && adminAlertResult.success),
       clientData: {
         id: appointmentId,
         fullName: clientRecord.fullName,

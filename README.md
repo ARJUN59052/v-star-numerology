@@ -27,7 +27,7 @@ D:\V STAR
 │   ├── css/
 │   │   └── style.css                   # Master stylesheet (Glassmorphic, luxury gold)
 │   ├── images/                         # Compressed SVG & Web-optimized raster artwork
-│   │   ├── hero-zodiac-arch.png
+│   │   ├── zodiac-wheel-dark.jpg
 │   │   ├── numerology-sacred-mandala.jpg
 │   │   └── ...
 │   ├── js/                             # Modular Frontend JavaScript Engines

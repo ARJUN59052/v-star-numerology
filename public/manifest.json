@@ -1,0 +1,18 @@
+{
+  "name": "V STAR Numerology & Astrology",
+  "short_name": "V STAR",
+  "description": "Sacred Vedic Astrology, Chaldean & Pythagorean Numerology, Cosmic Blueprints, and Ratna Remedies.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/vstar-zodiac-logo.png",
+      "sizes": "338x338",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
