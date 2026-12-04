@@ -3011,11 +3011,13 @@ select.form-control option {
   }
 
   body.mobile-branch-active .hero-section,
+  body.mobile-branch-active #calculator,
   body.mobile-branch-active #appointment {
     display: none !important;
   }
 
   body:not(.mobile-branch-active) .hero-section,
+  body:not(.mobile-branch-active) #calculator,
   body:not(.mobile-branch-active) #appointment,
   .footer {
     display: block !important;

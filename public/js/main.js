@@ -1139,8 +1139,6 @@ const MOBILE_BRANCHES = {
   'zodiac': { title: 'Zodiac Signs', aliasOf: 'zodiac-belt' },
   'transformation': { title: 'Transformations' },
   'destiny': { title: 'Destiny Showcase' },
-  'calculator': { title: 'Life Path & Remedies' },
-  'remedies': { title: 'Sacred Remedies & Ratna', aliasOf: 'calculator' },
   'philosophy': { title: 'Sacred Wisdom' },
   'testimonials': { title: 'Client Reviews' },
   'faq': { title: 'FAQ & Help' }
@@ -1194,8 +1192,9 @@ function initMobileBranching() {
       return;
     }
 
-    // Mobile Branch Mode: Home shows Landing (#home), Booking (#appointment), and Address (.footer)
-    if (key === 'home' || key === 'appointment' || key === 'footer') {
+    // Mobile Branch Mode: Home shows Landing (#home), Cosmic Blueprint (#calculator), Booking (#appointment), and Address (.footer)
+    if (key === 'remedies') key = 'calculator';
+    if (key === 'home' || key === 'calculator' || key === 'appointment' || key === 'footer') {
       clearMobileBranchUI();
       if (key === 'home') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
