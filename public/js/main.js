@@ -965,6 +965,10 @@ function initZodiacModal() {
       if (notesInput) {
         notesInput.value = `Consultation focused on ${activeSignName} Rashi / Sun sign alignment`;
       }
+      if (window.innerWidth <= 768 && typeof window.setMobileBranch === 'function') {
+        window.setMobileBranch('appointment');
+        return;
+      }
       const apptSection = document.getElementById('appointment');
       if (apptSection) {
         const headerOffset = window.innerWidth <= 768 ? 64 : 76;
@@ -1135,18 +1139,27 @@ const MOBILE_BRANCHES = {
   'zodiac': { title: 'Zodiac Signs', aliasOf: 'zodiac-belt' },
   'transformation': { title: 'Transformations' },
   'destiny': { title: 'Destiny Showcase' },
-  'calculator': { title: 'Life Path Tool' },
-  'remedies': { title: 'Sacred Remedies & Ratna' },
+  'calculator': { title: 'Life Path & Remedies' },
+  'remedies': { title: 'Sacred Remedies & Ratna', aliasOf: 'calculator' },
   'philosophy': { title: 'Sacred Wisdom' },
   'testimonials': { title: 'Client Reviews' },
-  'faq': { title: 'FAQ' }
+  'faq': { title: 'FAQ & Help' }
 };
 
 function initMobileBranching() {
   const branchBar = document.getElementById('mobileBranchBar');
-  if (branchBar) branchBar.style.display = 'none';
+  const branchTitleEl = document.getElementById('branchBarTitle');
+  const branchBackBtn = document.getElementById('branchBackBtn');
+  const branchBookBtn = document.getElementById('branchBookBtn');
+  const branchSections = document.querySelectorAll('.branch-section');
 
-  window.setMobileBranch = function(targetKey, scrollTarget = null) {
+  function clearMobileBranchUI() {
+    document.body.classList.remove('mobile-branch-active');
+    branchSections.forEach(sec => sec.classList.remove('active-branch'));
+    if (branchBar) branchBar.style.display = 'none';
+  }
+
+  window.setMobileBranch = function(targetKey, scrollTarget = null, skipPush = false) {
     let key = (targetKey || 'home').toLowerCase().replace('#', '');
     if (MOBILE_BRANCHES[key] && MOBILE_BRANCHES[key].aliasOf) {
       key = MOBILE_BRANCHES[key].aliasOf;
@@ -1163,56 +1176,121 @@ function initMobileBranching() {
       }
     }
 
-    if (key === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (history.pushState) history.pushState(null, null, '#home');
+    const isMobile = window.innerWidth <= 768;
+
+    if (!isMobile) {
+      clearMobileBranchUI();
+      if (key === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!skipPush && history.pushState) history.pushState(null, null, '#home');
+        return;
+      }
+      const destDesktop = document.getElementById(key) || document.getElementById(scrollTarget);
+      if (destDesktop) {
+        const pos = Math.max(0, destDesktop.getBoundingClientRect().top + window.pageYOffset - 76);
+        window.scrollTo({ top: pos, behavior: 'smooth' });
+        if (!skipPush && history.pushState) history.pushState(null, null, `#${key}`);
+      }
       return;
     }
 
-    const dest = document.getElementById(key) || document.getElementById(scrollTarget);
-    if (dest) {
-      const headerOffset = window.innerWidth <= 768 ? 68 : 76;
-      const pos = Math.max(0, dest.getBoundingClientRect().top + window.pageYOffset - headerOffset);
+    // Mobile Branch Mode: Home shows Landing (#home), Booking (#appointment), and Address (.footer)
+    if (key === 'home' || key === 'appointment' || key === 'footer') {
+      clearMobileBranchUI();
+      if (key === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!skipPush && history.pushState) history.pushState(null, null, '#home');
+        return;
+      }
+      const homeTarget = document.getElementById(key) || document.querySelector('.' + key);
+      if (homeTarget) {
+        setTimeout(() => {
+          const pos = Math.max(0, homeTarget.getBoundingClientRect().top + window.pageYOffset - 64);
+          window.scrollTo({ top: pos, behavior: 'smooth' });
+        }, 40);
+        if (!skipPush && history.pushState) history.pushState(null, null, `#${key}`);
+      }
+      return;
+    }
+
+    // Dedicated Branch Page Mode: hide Home/Booking and show ONLY the requested branch
+    const branchMeta = MOBILE_BRANCHES[key];
+    const branchEl = document.getElementById(key);
+    if (branchMeta && branchEl) {
+      branchSections.forEach(sec => sec.classList.remove('active-branch'));
+      branchEl.classList.add('active-branch');
+      document.body.classList.add('mobile-branch-active');
+
+      if (branchTitleEl) branchTitleEl.textContent = branchMeta.title;
+      if (branchBar) branchBar.style.display = 'flex';
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (scrollTarget) {
+        const sub = document.getElementById(scrollTarget);
+        if (sub) {
+          const pos = Math.max(0, sub.getBoundingClientRect().top + window.pageYOffset - 110);
+          window.scrollTo({ top: pos, behavior: 'smooth' });
+        }
+      }
+      if (!skipPush && history.pushState) history.pushState(null, null, `#${key}`);
+      return;
+    }
+
+    // Fallback: any non-branch anchor returns to Home & scrolls to target
+    clearMobileBranchUI();
+    const fallbackDest = document.getElementById(key) || document.getElementById(scrollTarget);
+    if (fallbackDest) {
+      const pos = Math.max(0, fallbackDest.getBoundingClientRect().top + window.pageYOffset - 64);
       window.scrollTo({ top: pos, behavior: 'smooth' });
-      if (history.pushState) history.pushState(null, null, `#${key}`);
     }
   };
 
-  // Logo click returns to top
+  if (branchBackBtn) {
+    branchBackBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.setMobileBranch('home');
+    });
+  }
+
+  if (branchBookBtn) {
+    branchBookBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.setMobileBranch('appointment');
+    });
+  }
+
+  // Logo click returns to Home view
   document.querySelectorAll('.brand-logo').forEach(logo => {
     logo.addEventListener('click', (e) => {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (history.pushState) history.pushState(null, null, '#home');
+      if (window.innerWidth <= 768) {
+        window.setMobileBranch('home');
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (history.pushState) history.pushState(null, null, '#home');
+      }
     });
   });
 
+  // Reset mobile-branch-active cleanly if resized to desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768 && document.body.classList.contains('mobile-branch-active')) {
+      clearMobileBranchUI();
+    }
+  }, { passive: true });
+
   // Handle browser back/forward buttons
   window.addEventListener('popstate', () => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash) {
-      const dest = document.getElementById(hash);
-      if (dest) {
-        const headerOffset = window.innerWidth <= 768 ? 68 : 76;
-        const pos = Math.max(0, dest.getBoundingClientRect().top + window.pageYOffset - headerOffset);
-        window.scrollTo({ top: pos, behavior: 'smooth' });
-      }
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const hash = window.location.hash.replace('#', '') || 'home';
+    window.setMobileBranch(hash, null, true);
   });
 
   // Check initial hash on load
   const initialHash = window.location.hash.replace('#', '');
   if (initialHash && initialHash !== 'home') {
     setTimeout(() => {
-      const dest = document.getElementById(initialHash);
-      if (dest) {
-        const headerOffset = window.innerWidth <= 768 ? 68 : 76;
-        const pos = Math.max(0, dest.getBoundingClientRect().top + window.pageYOffset - headerOffset);
-        window.scrollTo({ top: pos, behavior: 'smooth' });
-      }
-    }, 200);
+      window.setMobileBranch(initialHash, null, true);
+    }, 150);
   }
 }
 
@@ -1581,6 +1659,10 @@ function scrollToRemedies(e) {
         remediesAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 250);
     }
+  } else if (window.innerWidth <= 768 && typeof window.setMobileBranch === 'function') {
+    window.setMobileBranch('calculator');
+    const nameInput = document.getElementById('inlineName');
+    if (nameInput) setTimeout(() => nameInput.focus(), 350);
   } else {
     const calcSection = document.getElementById('calculator');
     if (calcSection) {

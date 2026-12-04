@@ -806,11 +806,15 @@
       }
     }
 
-    // 7. Guaranteed smooth scroll to appointment booking section after modal close transition
+    // 7. Return from mobile branch if needed and scroll smoothly to appointment booking section
     setTimeout(function() {
+      if (window.innerWidth <= 768 && typeof window.setMobileBranch === 'function') {
+        window.setMobileBranch('appointment');
+        return;
+      }
       const aptSection = document.getElementById('appointment');
       if (aptSection) {
-        const headerOffset = window.innerWidth <= 768 ? 68 : 76;
+        const headerOffset = 76;
         const targetPos = Math.max(0, aptSection.getBoundingClientRect().top + window.pageYOffset - headerOffset);
         window.scrollTo({ top: targetPos, behavior: 'smooth' });
         if (history.pushState) {
