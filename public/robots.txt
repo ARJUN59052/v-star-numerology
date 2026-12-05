@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/appointments/
+Disallow: /api/admin/
 
 Sitemap: https://v-star-numerology.vercel.app/sitemap.xml

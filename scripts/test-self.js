@@ -195,12 +195,13 @@ async function runTests() {
   const mainJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'main.js'), 'utf8');
 
   const hasInlineScript = (html) => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || []).some(tag => {
+    if (/type\s*=\s*["']application\/ld\+json["']/i.test(tag)) return false;
     const inner = tag.replace(/^<script\b[^>]*>|<\/script>$/gi, '').trim();
     return inner.length > 0;
   });
 
-  assert('predict.html has zero inline <script> blocks and loads predict-page.js', !hasInlineScript(predictHtml) && predictHtml.includes('src="js/predict-page.js"'));
-  assert('results.html has zero inline <script> blocks and loads results-page.js', !hasInlineScript(resultsHtml) && resultsHtml.includes('src="js/results-page.js"'));
+  assert('predict.html has zero executable inline <script> blocks and loads predict-page.js', !hasInlineScript(predictHtml) && predictHtml.includes('src="js/predict-page.js"'));
+  assert('results.html has zero executable inline <script> blocks and loads results-page.js', !hasInlineScript(resultsHtml) && resultsHtml.includes('src="js/results-page.js"'));
   assert('No Font Awesome Pro icons remain in index.html or remedies.js', !/fa-(?:sparkles|rings-wedding|planet-ringed|shield-check)\b/.test(indexHtml) && !/fa-(?:sparkles|rings-wedding|planet-ringed|shield-check)\b/.test(remediesCode));
   assert('Font Awesome Free replacements exist in index.html', indexHtml.includes('fa-wand-magic-sparkles') && indexHtml.includes('fa-ring') && indexHtml.includes('fa-globe') && indexHtml.includes('fa-shield-halved'));
   assert('cosmic.js, main.js & results-page.js use active phone & vercel domain', cosmicCode.includes('+91 99427 77999') && cosmicCode.includes('+91 98421 40995') && !cosmicCode.includes('vstarnumerology.com') && !mainJs.includes('vstarnumerology.com') && resultsPageJs.includes('v-star-numerology.vercel.app'));
@@ -216,6 +217,34 @@ async function runTests() {
   assert('GET /results returns HTTP 200', resultsRes.status === 200);
   assert('GET /js/predict-page.js returns HTTP 200', predictJsRes.status === 200);
   assert('GET /js/results-page.js returns HTTP 200', resultsJsRes.status === 200);
+
+  // 10. Technical & On-Page SEO Audit
+  console.log('\n--- 10. Technical & On-Page SEO Audit ---');
+  const parseJsonLd = (html) => {
+    const blocks = html.match(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi) || [];
+    return blocks.map(b => JSON.parse(b.replace(/^<script[^>]*>|<\/script>$/gi, '').trim()));
+  };
+  const seoPages = [
+    { name: 'index.html', html: indexHtml, canonical: 'https://v-star-numerology.vercel.app/' },
+    { name: 'predict.html', html: predictHtml, canonical: 'https://v-star-numerology.vercel.app/predict' },
+    { name: 'results.html', html: resultsHtml, canonical: 'https://v-star-numerology.vercel.app/results' }
+  ];
+  for (const pg of seoPages) {
+    const titleMatch = pg.html.match(/<title>([^<]+)<\/title>/i);
+    const descMatch = pg.html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i);
+    const h1Matches = pg.html.match(/<h1\b/gi) || [];
+    const imgs = pg.html.match(/<img\b[^>]*>/gi) || [];
+    const allImgsSized = imgs.every(tag => /\balt=["'][^"']+["']/.test(tag) && /\bwidth=["']\d+["']/.test(tag) && /\bheight=["']\d+["']/.test(tag));
+    let jsonLdValid = false;
+    try { jsonLdValid = parseJsonLd(pg.html).length > 0; } catch (_) {}
+
+    assert(`${pg.name} title length is 50-60 chars`, Boolean(titleMatch && titleMatch[1].length >= 50 && titleMatch[1].length <= 60), titleMatch ? `Len: ${titleMatch[1].length}` : '');
+    assert(`${pg.name} description length is 150-160 chars`, Boolean(descMatch && descMatch[1].length >= 150 && descMatch[1].length <= 160), descMatch ? `Len: ${descMatch[1].length}` : '');
+    assert(`${pg.name} has canonical URL, OG, Twitter & <main>`, pg.html.includes(`<link rel="canonical" href="${pg.canonical}">`) && pg.html.includes('property="og:title"') && pg.html.includes('name="twitter:card"') && pg.html.includes('<main'));
+    assert(`${pg.name} has single <h1>, valid JSON-LD & sized <img> with alt`, h1Matches.length === 1 && jsonLdValid && allImgsSized);
+  }
+  assert('sitemap.xml lists /, /predict, /results without # fragments', sitemapRes.data.includes('/predict') && sitemapRes.data.includes('/results') && !sitemapRes.data.includes('#'));
+  assert('llms.txt & ard.json contain current phone +91 99427 77999', llmsRes.data.includes('+91 99427 77999') && ardJson.contact && ardJson.contact.phone === '+91 99427 77999');
 
   console.log('\n=====================================================');
   console.log(`TOTAL AUDIT CHECKS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);

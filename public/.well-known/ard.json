@@ -7,8 +7,7 @@
   "documentation": "https://v-star-numerology.vercel.app/llms.txt",
   "endpoints": {
     "status": "https://v-star-numerology.vercel.app/api/status",
-    "appointment": "https://v-star-numerology.vercel.app/api/appointment",
-    "appointments": "https://v-star-numerology.vercel.app/api/appointments"
+    "appointment": "https://v-star-numerology.vercel.app/api/appointment"
   },
   "capabilities": [
     "cosmic-life-path-calculation",
@@ -19,6 +18,6 @@
   "contact": {
     "organization": "V STAR Numerology & Astrology",
     "email": "vstarnumerology@gmail.com",
-    "phone": "+91 97914 96944"
+    "phone": "+91 99427 77999"
   }
 }

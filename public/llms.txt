@@ -24,12 +24,12 @@ V STAR Numerology & Astrology harmonizes celestial planetary degrees and ancient
 ## API & Endpoints
 
 - `GET /api/status`: Platform health check, runtime diagnostics, and SMTP status.
-- `POST /api/appointments`: Consultation appointment submission endpoint.
+- `POST /api/appointment`: Consultation appointment submission endpoint.
 - `GET /.well-known/ard.json`: Autonomous Resource Discovery (ARD) agent manifest.
 
 ## Contact Information
 
 - **Organization**: V STAR Numerology & Astrology
 - **Email**: vstarnumerology@gmail.com
-- **Phone**: +91 97914 96944
-- **Center Locations**: Trichy, Madurai, Coimbatore, Chennai, Salem, Bangalore, India
+- **Phone**: +91 99427 77999 / +91 98421 40995
+- **Center Locations**: Dindigul, Trichy, Madurai, Coimbatore, Chennai, Salem, Bangalore, India
