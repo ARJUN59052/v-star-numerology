@@ -715,7 +715,7 @@
                 <!-- Active Reading Reopen Pill Banner (Shown when reading is generated) -->
                 <div class="active-reading-banner" id="activeReadingBanner" style="display: none;">
                   <div class="active-reading-info">
-                    <i class="fa-solid fa-sparkles text-gold"></i>
+                    <i class="fa-solid fa-wand-magic-sparkles text-gold"></i>
                     <span>Blueprint active for <strong id="activeReadingName">Seeker</strong> (<span id="activeReadingZodiac" class="gold-gradient-text">Sign</span>)</span>
                   </div>
                   <button type="button" class="btn-reopen-reading" onclick="openCosmicReadingModal()" aria-label="Open Cosmic Reading Modal">
@@ -1250,7 +1250,7 @@
             </p>
             <div class="transformation-pillars">
               <div class="pillar-item">
-                <i class="fa-solid fa-sparkles"></i>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span>Chaldean compound balancing to eliminate karmic friction</span>
               </div>
               <div class="pillar-item">
@@ -1755,7 +1755,7 @@
               <label class="radio-card">
                 <input type="radio" name="serviceType" value="Only for Marriage & Kundli Matching">
                 <div class="radio-card-body">
-                  <div class="radio-title"><i class="fa-solid fa-rings-wedding"></i> Only for Marriage</div>
+                  <div class="radio-title"><i class="fa-solid fa-ring"></i> Only for Marriage</div>
                   <div class="radio-desc">36 Gun Milan, Manglik Check &amp; Muhurtham</div>
                 </div>
               </label>
@@ -2003,6 +2003,7 @@
           <a href="#appointment" aria-label="Book your consultation via footer">Book Consultation</a>
           <a href="#privacyModal" onclick="openPrivacyModal(event)">Privacy Policy</a>
           <a href="#termsModal" onclick="openTermsModal(event)">Terms of Service</a>
+          <button type="button" id="adminPortalBtn" class="footer-admin-link">Admin Portal</button>
         </div>
       </div>
     </div>
@@ -2083,7 +2084,7 @@
 
       <div class="zodiac-modal-details-grid">
         <div class="zdetail-box">
-          <span class="zdetail-label"><i class="fa-solid fa-planet-ringed"></i> Ruling Planet</span>
+          <span class="zdetail-label"><i class="fa-solid fa-globe"></i> Ruling Planet</span>
           <strong class="zdetail-val" id="zodiacModalRuler">Mars (Mangala)</strong>
         </div>
         <div class="zdetail-box">
@@ -2239,7 +2240,7 @@
         </div>
 
         <div class="ratna-pillar-box">
-          <div class="pillar-box-icon"><i class="fa-solid fa-shield-check"></i></div>
+          <div class="pillar-box-icon"><i class="fa-solid fa-shield-halved"></i></div>
           <h4>Lifetime Authenticity Guarantee</h4>
           <p>Ethically mined gemstones from Ceylon (Sri Lanka), Burma, and Colombia crafted in BIS-hallmarked 22K Gold, Panchdhatu, or 925 Pure Silver.</p>
         </div>
@@ -2254,6 +2255,104 @@
           <i class="fa-solid fa-calendar-check"></i>
           <span>Schedule Kundli Verification First</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Portal Modal (Key-Protected) -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-card admin-modal-card">
+      <button type="button" class="modal-close" id="closeAdminModal" aria-label="Close Admin Portal">&times;</button>
+
+      <div class="admin-header">
+        <div class="admin-title-area">
+          <div class="admin-icon">
+            <i class="fa-solid fa-table-list"></i>
+          </div>
+          <div>
+            <h3>Admin Appointments Portal</h3>
+            <p>View registered consultations and export Excel reports</p>
+          </div>
+        </div>
+        <div class="admin-actions" id="adminPortalActions" style="display: none;">
+          <button type="button" class="btn-refresh-admin" id="btnAdminLock" title="Lock Admin Session">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+          <button type="button" class="btn-refresh-admin" id="btnRefreshList" title="Refresh Appointments">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+          <button type="button" class="btn-download-excel" id="btnDownloadExcel">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Download Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-auth-gate" id="adminAuthGate">
+        <div class="admin-auth-card">
+          <div class="admin-auth-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h4>Administrator Access Required</h4>
+          <p>Enter your private Admin API Key to view appointment records and export spreadsheets.</p>
+          <form id="adminAuthForm" class="admin-auth-form">
+            <div class="admin-auth-input-wrap">
+              <i class="fa-solid fa-key"></i>
+              <input type="password" id="adminKeyInput" placeholder="Enter Admin API Key..." autocomplete="off" required>
+            </div>
+            <button type="submit" class="btn-primary-radiant" id="btnAdminUnlock">
+              <i class="fa-solid fa-unlock-keyhole"></i>
+              <span>Unlock Portal</span>
+            </button>
+          </form>
+          <div class="admin-auth-error" id="adminAuthError" style="display: none;"></div>
+        </div>
+      </div>
+
+      <div id="adminPortalContent" style="display: none;">
+        <div class="admin-stats-bar">
+          <div class="admin-stat-item">
+            <span class="stat-count" id="adminTotalCount">0</span>
+            <span class="stat-name">Total Appointments</span>
+          </div>
+          <div class="admin-stat-item">
+            <span class="stat-count">Live</span>
+            <span class="stat-name">Excel Sync Status</span>
+          </div>
+          <div class="admin-stat-item">
+            <span class="stat-count">Active</span>
+            <span class="stat-name">SMTP Auto-Alert</span>
+          </div>
+        </div>
+
+        <div class="admin-filter-bar">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="adminSearchInput" placeholder="Search by client name, email, phone, service, or ID...">
+          </div>
+        </div>
+
+        <div class="admin-table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Submitted</th>
+                <th>Client Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>DOB</th>
+                <th>Birth Place</th>
+                <th>Service</th>
+                <th>Mode</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr>
+                <td colspan="10" class="text-center py-4 text-muted">Loading appointments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

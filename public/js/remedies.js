@@ -537,7 +537,7 @@
         </div>
 
         <div class="remedy-intention-highlight">
-          <div class="intention-tag"><i class="fa-solid fa-sparkles"></i> Vedic Energy Resonance</div>
+          <div class="intention-tag"><i class="fa-solid fa-wand-magic-sparkles"></i> Vedic Energy Resonance</div>
           <p class="intention-benefit-text">${p.benefit}</p>
         </div>
       `;

@@ -610,9 +610,9 @@
                 </div>
               </div>
               <div style="text-align: right; font-size: 9.5px; color: #9aa5c4; line-height: 1.55; white-space: nowrap;">
-                <div>Vivian Press Garden, Dindigul, Tamil Nadu 624001</div>
-                <div><strong style="color: #dfb872;">+91 93608 81788</strong> &middot; <strong style="color: #dfb872;">+91 74492 48588</strong></div>
-                <div style="color: #dfb872; letter-spacing: 0.5px;">www.vstarnumerology.com</div>
+                <div>14 Vivian Press Garden, Dindigul, Tamil Nadu 624001</div>
+                <div><strong style="color: #dfb872;">+91 99427 77999</strong> &middot; <strong style="color: #dfb872;">+91 98421 40995</strong></div>
+                <div style="color: #dfb872; letter-spacing: 0.5px;">v-star-numerology.vercel.app</div>
               </div>
             </div>
 

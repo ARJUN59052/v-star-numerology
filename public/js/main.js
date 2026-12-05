@@ -763,6 +763,56 @@ function initFaqAccordion() {
    7. ADMIN / EXCEL MANAGEMENT PORTAL
    ========================================================================== */
 let cachedAppointments = [];
+const ADMIN_SESSION_STORAGE_KEY = 'vstar_admin_key';
+
+function getStoredAdminKey() {
+  try {
+    return sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY) || '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function setStoredAdminKey(key) {
+  try {
+    if (key) sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, key);
+    else sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
+  } catch (_) {}
+}
+
+function showAdminAuthGate(errorMsg = '') {
+  const gate = document.getElementById('adminAuthGate');
+  const content = document.getElementById('adminPortalContent');
+  const actions = document.getElementById('adminPortalActions');
+  const errEl = document.getElementById('adminAuthError');
+  const inputEl = document.getElementById('adminKeyInput');
+
+  if (gate) gate.style.display = 'flex';
+  if (content) content.style.display = 'none';
+  if (actions) actions.style.display = 'none';
+  if (errEl) {
+    if (errorMsg) {
+      errEl.textContent = errorMsg;
+      errEl.style.display = 'block';
+    } else {
+      errEl.textContent = '';
+      errEl.style.display = 'none';
+    }
+  }
+  if (inputEl) setTimeout(() => inputEl.focus(), 60);
+}
+
+function showAdminWorkspace() {
+  const gate = document.getElementById('adminAuthGate');
+  const content = document.getElementById('adminPortalContent');
+  const actions = document.getElementById('adminPortalActions');
+  const errEl = document.getElementById('adminAuthError');
+
+  if (gate) gate.style.display = 'none';
+  if (content) content.style.display = 'block';
+  if (actions) actions.style.display = 'flex';
+  if (errEl) errEl.style.display = 'none';
+}
 
 function initAdminPortal() {
   const adminModal = document.getElementById('adminModal');
@@ -770,16 +820,110 @@ function initAdminPortal() {
   const openBtn = document.getElementById('adminPortalBtn');
   const closeBtn = document.getElementById('closeAdminModal');
   const refreshBtn = document.getElementById('btnRefreshList');
+  const downloadBtn = document.getElementById('btnDownloadExcel');
+  const lockBtn = document.getElementById('btnAdminLock');
+  const authForm = document.getElementById('adminAuthForm');
+  const keyInput = document.getElementById('adminKeyInput');
+  const unlockBtn = document.getElementById('btnAdminUnlock');
   const searchInput = document.getElementById('adminSearchInput');
 
   window.openAdminModal = function() {
     adminModal.classList.add('active');
-    loadAdminAppointments();
+    const savedKey = getStoredAdminKey();
+    if (savedKey) {
+      loadAdminAppointments(savedKey);
+    } else {
+      showAdminAuthGate();
+    }
   };
 
   if (openBtn) openBtn.addEventListener('click', window.openAdminModal);
   if (closeBtn) closeBtn.addEventListener('click', () => adminModal.classList.remove('active'));
-  if (refreshBtn) refreshBtn.addEventListener('click', loadAdminAppointments);
+  adminModal.addEventListener('click', (e) => {
+    if (e.target === adminModal) adminModal.classList.remove('active');
+  });
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      const savedKey = getStoredAdminKey();
+      if (savedKey) loadAdminAppointments(savedKey);
+      else showAdminAuthGate('Session expired. Enter your Admin Key to continue.');
+    });
+  }
+
+  if (lockBtn) {
+    lockBtn.addEventListener('click', () => {
+      setStoredAdminKey('');
+      cachedAppointments = [];
+      showAdminAuthGate();
+      showToast('Admin Portal locked.', 'info');
+    });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', async () => {
+      const savedKey = getStoredAdminKey();
+      if (!savedKey) {
+        showAdminAuthGate('Please enter your Admin Key to export Excel.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/appointments/download', {
+          headers: { 'X-Admin-Key': savedKey }
+        });
+        if (res.status === 401 || res.status === 403) {
+          setStoredAdminKey('');
+          showAdminAuthGate('Invalid or expired Admin Key. Please authenticate again.');
+          return;
+        }
+        if (!res.ok) {
+          let errMsg = 'No appointment Excel sheet found yet.';
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.message) errMsg = errJson.message;
+          } catch (_) {}
+          showToast(errMsg, 'info');
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'V_STAR_Numerology_Appointments.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Excel report downloaded!', 'success');
+      } catch (err) {
+        console.error('Excel download error:', err);
+        showToast('Unable to download Excel report right now.', 'error');
+      }
+    });
+  }
+
+  if (authForm) {
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredKey = keyInput ? keyInput.value.trim() : '';
+      if (!enteredKey) {
+        showAdminAuthGate('Please enter your Admin API Key.');
+        return;
+      }
+      if (unlockBtn) {
+        unlockBtn.disabled = true;
+        unlockBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying...</span>';
+      }
+      const ok = await loadAdminAppointments(enteredKey);
+      if (unlockBtn) {
+        unlockBtn.disabled = false;
+        unlockBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> <span>Unlock Portal</span>';
+      }
+      if (ok && keyInput) {
+        keyInput.value = '';
+      }
+    });
+  }
 
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -798,25 +942,44 @@ function initAdminPortal() {
   }
 }
 
-async function loadAdminAppointments() {
+async function loadAdminAppointments(adminKey) {
   const tableBody = document.getElementById('adminTableBody');
   const countEl = document.getElementById('adminTotalCount');
-  if (!tableBody) return;
+  const key = adminKey || getStoredAdminKey();
+  if (!key) {
+    showAdminAuthGate();
+    return false;
+  }
 
   try {
-    const res = await fetch('/api/appointments/list');
-    const data = await res.json();
+    const res = await fetch('/api/appointments/list', {
+      headers: { 'X-Admin-Key': key }
+    });
+    if (res.status === 401 || res.status === 403) {
+      setStoredAdminKey('');
+      showAdminAuthGate('Invalid Admin API Key. Access denied.');
+      return false;
+    }
 
+    const data = await res.json();
     if (data.success) {
+      setStoredAdminKey(key);
+      showAdminWorkspace();
       cachedAppointments = data.appointments || [];
       if (countEl) countEl.textContent = data.total;
       renderAdminTable(cachedAppointments);
+      return true;
     } else {
-      tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-4" style="color:#f87171;">Failed to load records: ${escapeHtml(data.message || 'Unknown error')}</td></tr>`;
+      showAdminWorkspace();
+      if (tableBody) {
+        tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-4" style="color:#f87171;">Failed to load records: ${escapeHtml(data.message || 'Unknown error')}</td></tr>`;
+      }
+      return false;
     }
   } catch (err) {
     console.error('Failed to load admin list:', err);
-    tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-4" style="color:#f87171;">Server connection error.</td></tr>`;
+    showAdminAuthGate('Unable to reach server to verify Admin Key.');
+    return false;
   }
 }
 
@@ -1898,7 +2061,7 @@ function handleInlineSaveReading() {
       '',
       '====================================================',
       'For personal reflection and entertainment only.',
-      'V STAR Numerology & Astrology · https://vstarnumerology.com'
+      'V STAR Numerology & Astrology · https://v-star-numerology.vercel.app'
     ].join('\n');
 
     try {

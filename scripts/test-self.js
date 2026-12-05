@@ -187,6 +187,36 @@ async function runTests() {
   assert('Open Graph, Twitter Card & PWA metadata configured', indexHtml.includes('property="og:image"') && indexHtml.includes('name="theme-color"') && indexHtml.includes('manifest.json'));
   assert('WhatsApp Quick Chat links configured in Booking & Footer', indexHtml.includes('btn-whatsapp-quick') && indexHtml.includes('WhatsApp Quick Chat'));
 
+  // 9. CSP Script Externalization, FA Free Icons, Contact Consistency & Admin Key Prompt
+  console.log('\n--- 9. CSP Externalization, Icons, Contacts & Admin Auth ---');
+  const predictHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'predict.html'), 'utf8');
+  const resultsHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'results.html'), 'utf8');
+  const resultsPageJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'results-page.js'), 'utf8');
+  const mainJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'main.js'), 'utf8');
+
+  const hasInlineScript = (html) => (html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || []).some(tag => {
+    const inner = tag.replace(/^<script\b[^>]*>|<\/script>$/gi, '').trim();
+    return inner.length > 0;
+  });
+
+  assert('predict.html has zero inline <script> blocks and loads predict-page.js', !hasInlineScript(predictHtml) && predictHtml.includes('src="js/predict-page.js"'));
+  assert('results.html has zero inline <script> blocks and loads results-page.js', !hasInlineScript(resultsHtml) && resultsHtml.includes('src="js/results-page.js"'));
+  assert('No Font Awesome Pro icons remain in index.html or remedies.js', !/fa-(?:sparkles|rings-wedding|planet-ringed|shield-check)\b/.test(indexHtml) && !/fa-(?:sparkles|rings-wedding|planet-ringed|shield-check)\b/.test(remediesCode));
+  assert('Font Awesome Free replacements exist in index.html', indexHtml.includes('fa-wand-magic-sparkles') && indexHtml.includes('fa-ring') && indexHtml.includes('fa-globe') && indexHtml.includes('fa-shield-halved'));
+  assert('cosmic.js, main.js & results-page.js use active phone & vercel domain', cosmicCode.includes('+91 99427 77999') && cosmicCode.includes('+91 98421 40995') && !cosmicCode.includes('vstarnumerology.com') && !mainJs.includes('vstarnumerology.com') && resultsPageJs.includes('v-star-numerology.vercel.app'));
+  assert('Admin Portal button, modal, and Admin Key gate present', indexHtml.includes('id="adminPortalBtn"') && indexHtml.includes('id="adminModal"') && indexHtml.includes('id="adminAuthGate"') && indexHtml.includes('id="adminKeyInput"'));
+
+  const [predictRes, resultsRes, predictJsRes, resultsJsRes] = await Promise.all([
+    request('GET', '/predict'),
+    request('GET', '/results'),
+    request('GET', '/js/predict-page.js'),
+    request('GET', '/js/results-page.js')
+  ]);
+  assert('GET /predict returns HTTP 200', predictRes.status === 200);
+  assert('GET /results returns HTTP 200', resultsRes.status === 200);
+  assert('GET /js/predict-page.js returns HTTP 200', predictJsRes.status === 200);
+  assert('GET /js/results-page.js returns HTTP 200', resultsJsRes.status === 200);
+
   console.log('\n=====================================================');
   console.log(`TOTAL AUDIT CHECKS: ${passed + failed} | PASSED: ${passed} | FAILED: ${failed}`);
   console.log('=====================================================');
